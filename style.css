@@ -42,3 +42,5 @@ dialog{margin:auto;width:min(560px,92vw);color:inherit}dialog::backdrop{backgrou
 #error,#issue:not(:empty){background:#ffe9e4;color:#942e25;padding:12px;margin-top:14px;border-radius:9px}
 @media(max-width:1050px){aside{width:205px;padding:22px 10px}.brand{font-size:16px}main{margin-left:205px;padding:0 2vw 30px}.layout{grid-template-columns:1fr}.right{position:static}}
 @media(max-width:720px){aside{position:static;width:auto;padding:12px}.brand{margin:0 0 10px}nav{display:flex;overflow:auto}nav button{white-space:nowrap;margin:0;padding:9px}.bottom{position:absolute;top:0;right:10px;padding:0}.bottom a,.bottom small{display:none}main{margin:0;padding:0 14px 30px}header{padding:12px 0;gap:6px}#state{width:100%}article{padding:16px}.heading{margin:20px 0}}
+
+.serverCard{margin:12px 0;padding:12px;border:1px solid #8797aa66;border-radius:12px}.serverCard select{width:100%;margin-top:8px}.serverCard .row{flex-wrap:wrap}.serverCard input{min-width:0}dialog [role=alert]{color:#b31a32}

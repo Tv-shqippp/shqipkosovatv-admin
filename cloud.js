@@ -159,10 +159,10 @@ function historyPanel(){
      if(file==='remote.json')button(preview,'Ripristina come bozza',()=>{
       if(confirm('Sostituire la bozza Home? Controlla le differenze prima della pubblicazione.')){checkHome(old.data);cfg=old.data;tab=0;render()}
      });
-     if(file==='config.json')task(preview,'Recupera TV e Italia',async()=>{
-      if(!confirm('Caricare TV e Italia nella bozza canali? Le modifiche locali ai canali saranno sostituite.'))return;
+     if(file==='config.json')task(preview,'Recupera TV, Italia e Big Brother',async()=>{
+      if(!confirm('Caricare TV, Italia e Big Brother nella bozza? Le modifiche locali ai canali saranno sostituite.'))return;
       catalog=await readFile(file);
-      for(const s of catalog.data.sections)if(['tv','italia'].includes(s.id))s.items=old.data.sections.find(x=>x.id===s.id)?.items||s.items;
+      for(const s of catalog.data.sections)if(['tv','italia','bbvk-group'].includes(s.id))s.items=old.data.sections.find(x=>x.id===s.id)?.items||s.items;
       dirtyCatalog=true;tab=5;render()
      })
     })
@@ -219,7 +219,7 @@ async function publishCatalog(next,source){
  function collect(items){for(const item of items||[]){if(item.icon)used.add(item.icon);collect(item.items)}}
  collect(next.sections);
  const logos=[...(source.logos||[])].filter(([url])=>used.has(url));
- if(!logos.length)return saveFile('config.json',next,source.sha,'Aggiorna canali TV e Italia');
+ if(!logos.length)return saveFile('config.json',next,source.sha,'Aggiorna catalogo canali');
  const head=(await gh('git/ref/heads/main')).object.sha;
  const base=(await gh('git/commits/'+head)).tree.sha;
  const files=(await gh('git/trees/'+base)).tree;
@@ -237,6 +237,67 @@ async function publishCatalog(next,source){
  return {revision:config.sha,commit:commit.sha}
 }
 let region='tv',crumbs=[],query='';
+function serverEditor(box,next){
+ const rows=structuredClone(next.ohaServers||[]);
+ if(next.type==='hls'&&next.url)rows.unshift({id:'hls-'+crypto.randomUUID(),directUrl:next.url,name:next.name});
+ const area=el('div',box);
+ el('p',box,'Il primo server ha la priorità. Usa solo indirizzi pubblici e stabili.');
+ button(box,'+ Server',()=>{rows.push({id:'hls-'+crypto.randomUUID(),directUrl:'',name:''});draw()});
+ if(!rows.length)rows.push({id:'hls-'+crypto.randomUUID(),directUrl:'',name:''});
+ function draw(){
+  area.replaceChildren();
+  rows.forEach((s,i)=>{
+   const card=el('div',area,null,'serverCard');
+   const head=el('div',card,null,'row');
+   el('strong',head,'Server '+(i+1));
+   if(i)button(head,'↑',()=>{rows.splice(i,1);rows.splice(i-1,0,s);draw()}).ariaLabel='Alza server '+(i+1);
+   button(head,'Rimuovi',()=>{rows.splice(i,1);draw()});
+   const mode=el('select',card);
+   mode.setAttribute('aria-label','Tipo server '+(i+1));
+   for(const [id,title] of [['hls','HLS diretto'],['oha','OHA'],['bbvipal-1','BBVIPAL HD 1'],['bbvipal-2','BBVIPAL HD 2']])mode.add(new Option(title,id));
+   mode.value=s.directUrl!=null?'hls':s.id.startsWith('bbvipal-')?s.id:'oha';
+   mode.onchange=()=>{
+    const id=mode.value;
+    rows[i]=id==='hls'?{id:'hls-'+crypto.randomUUID(),name:'',directUrl:''}:
+     id==='oha'?{id:'',name:''}:{id,name:'BBAL '+id.slice(-1)+' HD',provider:'BBVIPAL'};
+    draw()
+   };
+   if(mode.value==='hls'){
+    field(card,'URL HLS HTTPS',s.directUrl,2000,v=>s.directUrl=v);
+    if(isRelay(s.directUrl))el('small',card,'KosovaTV aggiorna automaticamente questo indirizzo.');
+   }else if(mode.value==='oha'){
+    field(card,'ID numerico OHA',s.id,32,v=>s.id=v);
+    field(card,'Nome esatto nel catalogo OHA',s.name,100,v=>s.name=v)
+   }
+  })
+ }
+ function isRelay(url){return /^https:\/\/kosovatv\.live\/api\/hls[\w]*\.php(?:\?|$)/.test(url)}
+ draw();
+ return ()=>{
+  valid(rows.length,'Aggiungi almeno un server.');
+  const seen=new Set();
+  for(const s of rows){
+   if(s.directUrl!=null){
+    valid(/^https:\/\/[^\s/@]+\/[^\s?#]+\.m3u8(?:\?\S*)?$/i.test(s.directUrl)||isRelay(s.directUrl),'Inserisci un link HTTPS .m3u8 o un indirizzo KosovaTV.');
+    const u=new URL(s.directUrl);
+    valid(!u.username&&!u.password,'Il link non deve contenere credenziali.');
+    s.name=next.name;
+   }else if(!s.id.startsWith('bbvipal-'))valid(/^\d+$/.test(s.id)&&s.name,'Inserisci ID e nome OHA.');
+   const key=s.directUrl||s.id;
+   valid(!seen.has(key),'Server duplicato.');seen.add(key)
+  }
+  const [first,...backups]=rows;
+  for(const key of ['pageUrl','url','backupUrl','referer','userAgent'])delete next[key];
+  next.managedServers=true;
+  if(first.directUrl){
+   next.type='hls';next.url=first.directUrl;next.ohaServers=backups;
+   if(isRelay(next.url))next.referer='https://kosovatv.live/'
+  }else{
+   next.type='oha_live';next.ohaServers=rows;
+   next.pageUrl=first.id.startsWith('bbvipal-')?'https://s365z2.bbvipal.net/player'+first.id.slice(-1)+'.php':'https://oha.to/live/play/'+first.id
+  }
+ }
+}
 function channels(){
  const a=card('Catalogo · '+catalog.data.version);
  const root=catalog.data.sections.find(s=>s.id===region);
@@ -244,7 +305,8 @@ function channels(){
  for(const id of crumbs){const child=parent.items?.find(i=>i.id===id);if(!child){crumbs=[];parent=root;break}parent=child}
  const list=parent.items;
  const row=el('div',a,null,'pair');
- select(row,[['tv','Canali TV'],['italia','Italia']],region,v=>{region=v;crumbs=[];query=''});
+ const bb=region==='bbvk-group';
+ select(row,[['tv','Canali TV'],['italia','Italia'],['bbvk-group','Big Brother']].filter(([id])=>catalog.data.sections.some(s=>s.id===id)),region,v=>{region=v;crumbs=[];query=''});
  const save=task(row,'Pubblica canali',async()=>{
   valid(!changes().length||confirm('La bozza Home non verrà pubblicata. Continuare?'),'Salvataggio annullato');
   if(!confirm('Pubblicare canali e loghi nel repository pubblico tv-config-app?'))return;
@@ -266,27 +328,32 @@ function channels(){
   el('h2',box,add?'Nuova voce':'Modifica '+(item.name||item.title));
   const next=structuredClone(item);
   const fields=[['name','Nome'],['icon','Logo HTTPS']];
-  if(next.type==='hls'||next.type==='audio'||next.url)fields.push(['url','URL diretto']);
-  if(next.type==='hls')fields.push(['backupUrl','Server HTTPS di riserva']);
-  if(next.pageUrl||next.type==='dynamic_hls')fields.push(['pageUrl','Pagina sorgente']);
+  if(!bb){
+   if(next.type==='hls'||next.type==='audio'||next.url)fields.push(['url','URL diretto']);
+   if(next.type==='hls')fields.push(['backupUrl','Server HTTPS di riserva']);
+   if(next.pageUrl||next.type==='dynamic_hls')fields.push(['pageUrl','Pagina sorgente']);
+  }
   const save=el('button',box,'Salva in bozza');
   let remember;
   for(const [k,name] of fields){
    const input=field(box,name,next[k]||(k==='name'?next.title:'')||'',k==='name'?80:2000,v=>next[k]=v);
    if(k==='icon')remember=logoPicker(box,next,input,save)
   }
-  const msg=el('p',box);
+  const saveServers=bb&&!next.items?serverEditor(box,next):null;
+  const msg=el('p',box);msg.role='alert';
   button(box,'Annulla',()=>box.close());
   box.append(save);save.onclick=()=>{
    if(!next.name?.trim()&&!next.title){msg.textContent='Inserisci un nome';return}
-   if(add&&next.type==='hls'&&!next.url){msg.textContent='Inserisci il link del canale';return}
+   if(!bb&&add&&next.type==='hls'&&!next.url){msg.textContent='Inserisci il link del canale';return}
    for(const [k,label] of fields)if(k!=='name'&&item[k]!==next[k]&&next[k]&&!/^https:\/\/[^/\s]+(\/\S*)?$/i.test(next[k])){msg.textContent=label+' non valido';return}
+   try{saveServers?.()}catch(e){msg.textContent=e.message;return}
    remember();
-   if(add)list.push(next);else Object.assign(item,next);box.close();dirtyCatalog=true;query='';render()
+   if(add)list.push(next);else{const owner=findParent(root,item);owner[owner.indexOf(item)]=next}
+   box.close();dirtyCatalog=true;query='';render()
   };box.showModal()
  }
  button(actions,'+ Canale',()=>edit({id:'tv-'+crypto.randomUUID(),type:'hls'},true));
- button(actions,'+ Categoria',()=>edit({id:'group-'+crypto.randomUUID(),type:'group',items:[]},true));
+ if(!bb)button(actions,'+ Categoria',()=>edit({id:'group-'+crypto.randomUUID(),type:'group',items:[]},true));
  const seen=new Map(),flat=[];
  function walk(entries){
   for(const v of entries){if(v.items)walk(v.items);else{

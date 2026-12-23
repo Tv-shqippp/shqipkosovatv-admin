@@ -22,7 +22,7 @@ document.querySelector('.brand b').append(icon('tv'));
 const sections=[
  ['tv','Canali TV','tv'],['sport','Sport','sport'],['film-e-serie','Film e serie','film'],
  ['filma-dubluar','Film per bambini','star'],['filma-shqip','Serie albanesi','play'],
- ['muzike','Musica','music'],['italia','Italia','globe'],['bbvk-group','Big Brother VIP','tv'],
+ ['muzike','Musica','music'],['italia','Italia','globe'],['bbvk-group','Big Brother','tv'],
  ['lojra','Giochi','grid'],['dokumentare','Documentari','film'],['iphone-mirroring','Mirroring iPhone','phone'],['my-channels','I miei canali','star']
 ];
 const pages=[
