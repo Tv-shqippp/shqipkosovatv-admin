@@ -170,6 +170,72 @@ function historyPanel(){
   })
  }
 }
+// Keep images with the draft until the user publishes the catalog.
+function logoPicker(box,next,input,save){
+ const picker=el('input',el('label',box,'Carica logo da Foto o File'));
+ picker.type='file';picker.accept='image/png,image/jpeg,image/webp,image/heic,image/heif';
+ const preview=el('canvas',box,null,'logoPreview');preview.hidden=true;
+ const info=el('p',box,'Fino a 12 MB. Il logo sarà pubblico solo dopo la pubblicazione dei canali.');
+ info.role='status';
+ function show(bitmap){
+  const scale=Math.min(1,512/Math.max(bitmap.width,bitmap.height));
+  preview.width=Math.max(1,Math.round(bitmap.width*scale));
+  preview.height=Math.max(1,Math.round(bitmap.height*scale));
+  preview.getContext('2d').drawImage(bitmap,0,0,preview.width,preview.height);
+  preview.hidden=false
+ }
+ let pending=catalog.logos?.get(next.icon);
+ if(pending){
+  preview.width=pending.preview.width;preview.height=pending.preview.height;
+  preview.getContext('2d').putImageData(pending.preview,0,0);preview.hidden=false
+ }
+ input.addEventListener('input',()=>{pending=null;picker.value='';preview.hidden=true;info.textContent='Verrà usato il link inserito.'});
+ picker.onchange=async()=>{
+  const file=picker.files[0];if(!file)return;
+  picker.disabled=input.disabled=save.disabled=true;
+  info.textContent='Preparazione del logo…';
+  try{
+   valid(file.size>0&&file.size<=12*1024*1024,'Scegli un file fino a 12 MB.');
+   valid(/^image\/(png|jpeg|webp|heic|heif)$/i.test(file.type),'Formato non supportato. Prova PNG o JPG.');
+   const bitmap=await createImageBitmap(file);
+   try{show(bitmap)}finally{bitmap.close()}
+   const png=await new Promise(resolve=>preview.toBlob(resolve,'image/png'));
+   valid(png,'Immagine non leggibile.');
+   const data=new Uint8Array(await png.arrayBuffer());
+   const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',data));
+   const path='icon/uploads/'+Array.from(digest,x=>x.toString(16).padStart(2,'0')).join('')+'.png';
+   pending={path,data,preview:preview.getContext('2d').getImageData(0,0,preview.width,preview.height)};
+   next.icon=input.value='https://raw.githubusercontent.com/Tv-shqippp/tv-config-app/main/'+path;
+   info.textContent='Logo pronto · '+preview.width+' × '+preview.height+' px. Salva in bozza per confermare.'
+  }catch(e){
+   picker.value='';preview.hidden=true;
+   info.textContent=(e.name==='Error'?e.message:'Immagine non leggibile. Prova PNG o JPG.')+' Il link precedente resta invariato.'
+  }finally{picker.disabled=input.disabled=save.disabled=false}
+ };
+ return ()=>{if(pending){catalog.logos??=new Map();catalog.logos.set(next.icon,pending)}}
+}
+async function publishCatalog(next,source){
+ const used=new Set();
+ function collect(items){for(const item of items||[]){if(item.icon)used.add(item.icon);collect(item.items)}}
+ collect(next.sections);
+ const logos=[...(source.logos||[])].filter(([url])=>used.has(url));
+ if(!logos.length)return saveFile('config.json',next,source.sha,'Aggiorna canali TV e Italia');
+ const head=(await gh('git/ref/heads/main')).object.sha;
+ const base=(await gh('git/commits/'+head)).tree.sha;
+ const files=(await gh('git/trees/'+base)).tree;
+ valid(files.find(f=>f.path==='config.json')?.sha===source.sha,'Catalogo cambiato su GitHub. Ricarica prima di riprovare.');
+ const tree=[];
+ for(const [,logo] of logos){
+  const blob=await gh('git/blobs',{encoding:'base64',content:encode(logo.data)});
+  tree.push({path:logo.path,mode:'100644',type:'blob',sha:blob.sha})
+ }
+ const config=await gh('git/blobs',{encoding:'base64',content:encode(bytes(next))});
+ tree.push({path:'config.json',mode:'100644',type:'blob',sha:config.sha});
+ const updated=await gh('git/trees',{base_tree:base,tree});
+ const commit=await gh('git/commits',{message:'Aggiorna canali e loghi TV',tree:updated.sha,parents:[head]});
+ await gh('git/refs/heads/main',{sha:commit.sha,force:false},'PATCH');
+ return {revision:config.sha,commit:commit.sha}
+}
 let region='tv',crumbs=[],query='';
 function channels(){
  const a=card('Catalogo · '+catalog.data.version);
@@ -181,14 +247,14 @@ function channels(){
  select(row,[['tv','Canali TV'],['italia','Italia']],region,v=>{region=v;crumbs=[];query=''});
  const save=task(row,'Pubblica canali',async()=>{
   valid(!changes().length||confirm('La bozza Home non verrà pubblicata. Continuare?'),'Salvataggio annullato');
-  if(!confirm('Pubblicare le modifiche a TV e Italia nel catalogo pubblico?'))return;
-  $('editor').disabled=true;
+  if(!confirm('Pubblicare canali e loghi nel repository pubblico tv-config-app?'))return;
+  lock(true);
   try{
    const next=structuredClone(catalog.data);next.version=Number(next.version)+1;
    valid(Number.isInteger(next.version)&&next.version<=2147483647,'Versione catalogo non valida');
-   const r=await saveFile('config.json',next,catalog.sha,'Aggiorna canali TV e Italia');
+   const r=await publishCatalog(next,catalog);
    catalog={sha:r.revision,data:next};dirtyCatalog=false;alert('Catalogo pubblicato · '+r.commit.slice(0,7));render()
-  }finally{$('editor').disabled=false}
+  }finally{lock(false)}
  });save.disabled=!dirtyCatalog;save.className='primary';
  if(dirtyCatalog)el('p',a,'Bozza canali non pubblicata. Le automazioni possono aggiornare le sorgenti dinamiche.');
  if(crumbs.length)button(a,'← Indietro',()=>{crumbs.pop();query='';render()});
@@ -203,15 +269,21 @@ function channels(){
   if(next.type==='hls'||next.type==='audio'||next.url)fields.push(['url','URL diretto']);
   if(next.type==='hls')fields.push(['backupUrl','Server HTTPS di riserva']);
   if(next.pageUrl||next.type==='dynamic_hls')fields.push(['pageUrl','Pagina sorgente']);
-  for(const [k,name] of fields)field(box,name,next[k]||(k==='name'?next.title:'')||'',k==='name'?80:2000,v=>next[k]=v);
+  const save=el('button',box,'Salva in bozza');
+  let remember;
+  for(const [k,name] of fields){
+   const input=field(box,name,next[k]||(k==='name'?next.title:'')||'',k==='name'?80:2000,v=>next[k]=v);
+   if(k==='icon')remember=logoPicker(box,next,input,save)
+  }
   const msg=el('p',box);
   button(box,'Annulla',()=>box.close());
-  button(box,'Salva in bozza',()=>{
+  box.append(save);save.onclick=()=>{
    if(!next.name?.trim()&&!next.title){msg.textContent='Inserisci un nome';return}
    if(add&&next.type==='hls'&&!next.url){msg.textContent='Inserisci il link del canale';return}
    for(const [k,label] of fields)if(k!=='name'&&item[k]!==next[k]&&next[k]&&!/^https:\/\/[^/\s]+(\/\S*)?$/i.test(next[k])){msg.textContent=label+' non valido';return}
+   remember();
    if(add)list.push(next);else Object.assign(item,next);box.close();dirtyCatalog=true;query='';render()
-  });box.showModal()
+  };box.showModal()
  }
  button(actions,'+ Canale',()=>edit({id:'tv-'+crypto.randomUUID(),type:'hls'},true));
  button(actions,'+ Categoria',()=>edit({id:'group-'+crypto.randomUUID(),type:'group',items:[]},true));

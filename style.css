@@ -1,4 +1,5 @@
 *{box-sizing:border-box}
+.logoPreview{max-width:100%;max-height:105px;object-fit:contain;background:#203450;border-radius:10px;padding:8px}
 #jump{display:none}.link{display:inline-block;margin:8px 10px 8px 0;color:#006f5d;font-weight:600;overflow-wrap:anywhere}
 pre{max-height:300px;white-space:pre-wrap;overflow:auto;overflow-wrap:anywhere;font-size:12px}
 article,.row,.pair,details,.row span,.row label{min-width:0;overflow-wrap:anywhere}.pair{flex-wrap:wrap}
