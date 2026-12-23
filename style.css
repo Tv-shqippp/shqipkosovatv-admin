@@ -3,7 +3,7 @@
 pre{max-height:300px;white-space:pre-wrap;overflow:auto;overflow-wrap:anywhere;font-size:12px}
 article,.row,.pair,details,.row span,.row label{min-width:0;overflow-wrap:anywhere}.pair{flex-wrap:wrap}
 .row details{width:100%}.row label{flex:1;min-width:135px}article button{margin:3px}aside nav button{padding:10px 12px}
-@media(max-width:720px){aside nav{display:none!important}aside #jump{display:block;width:100%;font-size:16px;background:#213650;color:white}body input,body textarea,body select{font-size:16px}body article{padding:14px}body .row{gap:6px}body .row button{padding:8px}body .bottom button{margin-top:12px}body .row select{font-size:13px;width:134px}body .brand{margin-bottom:14px}body .layout{display:block}body .heading{margin-top:14px}body .heading h1{font-size:25px}body dialog{max-width:96vw;padding:16px}body #login{width:94vw}body nav button{width:auto}body aside:has(#devices) nav{display:flex!important}}
+@media(max-width:720px){aside nav{display:none!important}aside #jump{display:block;width:100%;font-size:16px;background:#213650;color:white}body input,body textarea,body select{font-size:16px}body article{padding:14px}body .row{gap:6px}body .row button{padding:8px}body .bottom button{margin-top:12px}body .row select{font-size:13px;width:134px}body .brand{margin-bottom:14px}body .layout{display:block}body .heading{margin-top:14px}body .heading h1{font-size:25px}body dialog{max-width:96vw;padding:16px}body #login{width:94vw}body nav button{width:auto}}
 
 :root{font:15px "Segoe UI",sans-serif;color:#14223a;background:#f3f6fa;--line:#e1e7ef;--green:#006f5d}
 body{margin:0}aside{background:#101f36;color:white;position:fixed;inset:0 auto 0 0;width:235px;display:flex;flex-direction:column;padding:30px 18px;overflow:auto}

@@ -6,8 +6,6 @@ let access='',catalog=null,dirtyCatalog=false;
 const extraPages=[
  ['tv','Canali TV','Modifica il catalogo pubblico. Le modifiche ai canali hanno un salvataggio separato.'],
  ['play','Automazioni','Controlla le ultime esecuzioni e avvia i flussi GitHub.'],
- ['phone','Dispositivi','Accessi, scadenze e statistiche con il tuo account Google.'],
- ['grid','Statistiche','Attività delle TV e report Google Analytics.'],
  ['star','Aggiornamenti','Invia un APK firmato per la verifica e la pubblicazione.'],
  ['film','Backup','Scarica una copia o recupera una versione precedente.']
 ];
@@ -101,12 +99,6 @@ function task(parent,name,run){
  });return b
 }
 async function extra(index){
- if(index===7||index===8){
-  const a=card(index===7?'Firebase Realtime Database':'Google Analytics e Firebase');
-  el('p',a,'I dati dei dispositivi restano separati da GitHub. Serve un account Google autorizzato al progetto.');
-  link(a,index===7?'Gestisci dispositivi ↗':'Apri statistiche ↗',site+'google.html'+(index===8?'#stats':''));
-  return
- }
  if(!access){const a=card('Accesso GitHub');button(a,'Collega GitHub',()=>login(render));return}
  const note=card('Caricamento…');
  try{
@@ -122,13 +114,13 @@ async function extra(index){
      const x=r.workflow_runs[0];p.textContent=x?(x.conclusion||x.status)+' · '+new Date(x.created_at).toLocaleString('it-IT'):'Nessuna esecuzione';
      if(x)link(a,'Dettagli e log ↗',x.html_url)
     }).catch(e=>p.textContent=e.message);
-    if(w.path.endsWith('/release.yml'))button(a,'Apri aggiornamenti',()=>{tab=9;render()});
+    if(w.path.endsWith('/release.yml'))button(a,'Apri aggiornamenti',()=>{tab=7;render()});
     else if(/\/(update-links|update_films|update_kosovatv|update_sports)\.yml$/.test(w.path))
      task(a,'Esegui',async()=>{if(confirm('Avviare '+w.name+' sul ramo main? Potrebbe modificare il catalogo.')){await gh('actions/workflows/'+w.id+'/dispatches',{ref:'main'});p.textContent='Richiesta inviata. Riapri la sezione per aggiornare.'}})
    }
   }
-  if(index===9)release();
-  if(index===10)historyPanel();
+  if(index===7)release();
+  if(index===8)historyPanel();
   note.remove()
  }catch(e){note.textContent=e.message}
 }
