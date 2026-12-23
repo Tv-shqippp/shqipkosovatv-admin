@@ -62,7 +62,7 @@ function checkHome(c){
  for(const [id,url] of Object.entries(c.domains)){
   if(!url)continue;
   const u=new URL(url);
-  valid(url.length<=250&&u.protocol==='https:'&&u.origin+u.pathname===url.replace(/^(https:\/\/[^/]+)$/,'$1/')&&u.port===''&&/^[a-z0-9.-]+\.[a-z]+$/i.test(u.hostname)&&(u.pathname==='/'||id==='filma24'&&/^\/kategori\/[\w-]+\/?$/.test(u.pathname)),'Dominio non valido per '+id)
+  valid(url.length<=250&&u.protocol==='https:'&&u.origin+u.pathname===url.replace(/^(https:\/\/[^/]+)$/,'$1/')&&u.port===''&&/^[a-z0-9.-]+\.[a-z]+$/i.test(u.hostname)&&(u.pathname==='/'||id==='filma24'&&/^\/kategori\/[\w-]+\/?$/.test(u.pathname)),'Dominio HTTPS non valido per '+id)
  }
  for(const v of [c.logo,c.background])if(v)valid(v.length<=500&&/^https:\/\/[a-z0-9.-]+(\/[^\s]*)?$/i.test(v),'Immagine HTTPS non valida');
  valid((c.banner||'').length<=120,'Banner troppo lungo');
@@ -246,7 +246,10 @@ function channels(){
    button(r,'Modifica',()=>edit(item));
    if(!query&&list.indexOf(item)>0)button(r,'↑',()=>{const i=list.indexOf(item);list.splice(i,1);list.splice(i-1,0,item);dirtyCatalog=true;render()});
    const url=item.url||item.pageUrl;
-   if(/^https:\/\//i.test(url||''))link(r,'Apri ↗',url);
+   if(/^https:\/\//i.test(url||'')){
+    link(r,'Apri ↗',url);
+    link(r,'Verifica ↗',site+'status.html#'+encodeURIComponent(url))
+   }
    if(!item.items?.length)button(r,'Elimina',()=>{if(confirm('Eliminare '+name+' dalla bozza?')){owner.splice(owner.indexOf(item),1);dirtyCatalog=true;render()}})
   }
  }

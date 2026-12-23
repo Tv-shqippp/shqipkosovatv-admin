@@ -117,7 +117,8 @@ function changes(){
 function update(){
  const count=changes().length;
  $('review').disabled=busy||!count;
- if(!busy)state(count?'Modifiche da pubblicare · '+count:'Sincronizzato con GitHub',count?'dirty':'ok');
+ $('review').textContent='Rivedi Home';
+ if(!busy)state((count||dirtyCatalog)?[count?'Home · '+count:'',dirtyCatalog?'Bozza canali':''].filter(Boolean).join(' / '):'Sincronizzato con GitHub',(count||dirtyCatalog)?'dirty':'ok');
  const p=$('preview');p.replaceChildren();p.className=cfg.theme;
  el('b',p,'Shqip & Kosova TV');
  const tiles=el('div',p,null,'tiles');
