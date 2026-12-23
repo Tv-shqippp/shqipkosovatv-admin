@@ -1,0 +1,43 @@
+*{box-sizing:border-box}
+#jump{display:none}.link{display:inline-block;margin:8px 10px 8px 0;color:#006f5d;font-weight:600;overflow-wrap:anywhere}
+pre{max-height:300px;white-space:pre-wrap;overflow:auto;overflow-wrap:anywhere;font-size:12px}
+article,.row,.pair,details,.row span,.row label{min-width:0;overflow-wrap:anywhere}.pair{flex-wrap:wrap}
+.row details{width:100%}.row label{flex:1;min-width:135px}article button{margin:3px}aside nav button{padding:10px 12px}
+@media(max-width:720px){aside nav{display:none!important}aside #jump{display:block;width:100%;font-size:16px;background:#213650;color:white}body input,body textarea,body select{font-size:16px}body article{padding:14px}body .row{gap:6px}body .row button{padding:8px}body .bottom button{margin-top:12px}body .row select{font-size:13px;width:134px}body .brand{margin-bottom:14px}body .layout{display:block}body .heading{margin-top:14px}body .heading h1{font-size:25px}body dialog{max-width:96vw;padding:16px}body #login{width:94vw}body nav button{width:auto}body aside:has(#devices) nav{display:flex!important}}
+
+:root{font:15px "Segoe UI",sans-serif;color:#14223a;background:#f3f6fa;--line:#e1e7ef;--green:#006f5d}
+body{margin:0}aside{background:#101f36;color:white;position:fixed;inset:0 auto 0 0;width:235px;display:flex;flex-direction:column;padding:30px 18px;overflow:auto}
+.brand,nav button,header,footer,.row,.totals,.tiles,.pair{display:flex;align-items:center;gap:12px}
+.brand{font-size:18px;font-weight:650;letter-spacing:-.4px;margin:0 6px 44px}
+.brand b{display:grid;place-items:center;width:39px;height:39px;border-radius:12px;background:#67e7c7;color:#10243a}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+small{display:block;color:#a6bad2;font-size:13px;font-weight:400;letter-spacing:0;margin-top:3px}
+button,input,textarea,select{font:inherit;color:inherit;border:1px solid #d6deea;border-radius:9px;padding:10px 14px;background:white;max-width:100%}
+button,summary,select{cursor:pointer}button{font-weight:600;font-size:14px}button:hover{background:#eef3f8}button:disabled{opacity:.52;cursor:default}
+.primary{background:var(--green);color:white;border-color:transparent}.primary:hover{background:#05584b}
+aside button{background:transparent;color:#becde0;border:none;text-align:left;width:100%;margin-bottom:5px;padding:13px}
+aside button:hover,aside button.active{background:#213650;color:white}aside button.active{color:#74ead1}
+.bottom{margin-top:auto;padding:26px 12px 0}.bottom button{margin:20px 0 0;padding-left:0}a{color:inherit;text-decoration:none}
+main{margin-left:235px;padding:0 4vw 50px}header{min-height:84px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+#state{margin-right:auto;font-size:14px;color:#516179}#state:before{content:"";display:inline-block;background:#93a5ba;width:9px;height:9px;border-radius:50%;margin-right:9px}
+#state.ok:before{background:#12a586}#state.dirty:before{background:#e59226}
+.heading{margin:32px 0 25px}h1,h2,h3,p{margin:0}h1{font-size:31px;letter-spacing:-1px}p{color:#5d6e85;line-height:1.5;margin:6px 0;font-size:14px}
+.layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(290px,1fr);gap:24px;align-items:start}
+fieldset{padding:0;border:0;margin:0;min-width:0}article,dialog{background:white;border:1px solid var(--line);box-shadow:0 3px 9px #16283a05;border-radius:17px;padding:21px 23px;margin-bottom:18px}
+h3{font-size:16px;letter-spacing:-.2px;margin-bottom:13px}h3 strong{float:right;color:var(--green)}
+.row{padding:13px 0;border-top:1px solid #edf0f5;flex-wrap:wrap}.row:last-child{padding-bottom:0}.row span{flex:1;font-weight:550;min-width:104px}
+.row svg{color:#677d97}select{font-size:13px;font-weight:600;background:#edf8f4;border:none;color:#06765d;padding:8px;width:144px}
+select.warn{background:#fff3dc;color:#97510d}select.off{background:#edf1f7;color:#526278}
+label{display:block;font-weight:600;margin:17px 0 6px;font-size:14px}input,textarea{width:100%;font-weight:400;margin:6px 0;resize:vertical}input[type=checkbox]{width:auto;margin-right:8px;accent-color:var(--green)}
+.right{position:sticky;top:20px;min-width:0}#preview{background:linear-gradient(140deg,#172e50,#080e21);color:white;padding:18px;border-radius:11px;font-size:12px;min-height:185px;overflow-wrap:anywhere}
+.tiles{margin:15px 0;gap:6px}.tiles div{padding:12px 5px 8px;flex:1;background:linear-gradient(140deg,#216cf0,#152440);font-weight:600;border-radius:7px;min-width:0;font-size:11px}
+.tiles svg{display:block;margin:0 0 10px}.tiles div:nth-child(2){background:linear-gradient(140deg,#008579,#152440)}.tiles div:nth-child(3){background:linear-gradient(140deg,#994cc0,#152440)}
+#preview.red .tiles div{background:linear-gradient(140deg,#ae203b,#152440)}#preview.blue .tiles div{background:linear-gradient(140deg,#1754ad,#152440)}
+.chip{display:inline-block;font-size:10px;padding:6px;border-radius:5px;background:#ffffff1a;margin:2px}.muted{opacity:.55}
+.totals{justify-content:space-between;margin-top:14px;color:#516179;font-size:12px}.totals b{display:block;font-size:19px;color:#132943}
+summary{font-size:14px;color:var(--green);font-weight:600;margin-top:15px}
+dialog{margin:auto;width:min(560px,92vw);color:inherit}dialog::backdrop{background:#08152899}
+#diff{max-height:48vh;overflow:auto;overflow-wrap:anywhere}#diff p{white-space:pre-wrap}footer{justify-content:end;margin-top:20px}
+#error,#issue:not(:empty){background:#ffe9e4;color:#942e25;padding:12px;margin-top:14px;border-radius:9px}
+@media(max-width:1050px){aside{width:205px;padding:22px 10px}.brand{font-size:16px}main{margin-left:205px;padding:0 2vw 30px}.layout{grid-template-columns:1fr}.right{position:static}}
+@media(max-width:720px){aside{position:static;width:auto;padding:12px}.brand{margin:0 0 10px}nav{display:flex;overflow:auto}nav button{white-space:nowrap;margin:0;padding:9px}.bottom{position:absolute;top:0;right:10px;padding:0}.bottom a,.bottom small{display:none}main{margin:0;padding:0 14px 30px}header{padding:12px 0;gap:6px}#state{width:100%}article{padding:16px}.heading{margin:20px 0}}

@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="it"><head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'; object-src 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="apple-mobile-web-app-capable" content="yes"><title>ShqipKosovaTV · Pannello</title><link rel="stylesheet" href="./style.css"><script defer src="./cloud.js"></script><script defer src="./app.js"></script></head>
+<body><aside><div class="brand"><b data-icon="tv"></b><div>ShqipKosovaTV<small>Amministrazione</small></div></div>
+<nav id="nav"></nav>
+<div class="bottom"><a href="https://github.com/Tv-shqippp/tv-config-app" target="_blank" rel="noreferrer">tv-config-app ↗</a><small>GitHub &nbsp; / &nbsp; main</small>
+<button id="quit">Chiudi pannello</button></div></aside>
+<main><header><span id="state" role="status">Connessione a GitHub…</span><button id="reload">Ricarica</button><button class="primary" id="review" disabled>Rivedi modifiche</button></header>
+<div id="error" role="alert" hidden></div>
+<div id="page" hidden><div class="heading"><h1 id="title"></h1><p id="subtitle"></p></div>
+<div class="layout"><fieldset id="editor"></fieldset><div class="right">
+<article><h3>Anteprima Home</h3><div id="preview"></div><div class="totals" id="totals"></div></article>
+<article><h3>Versione pubblicata <strong id="version"></strong></h3><p>Le impostazioni si applicano alle TV con il supporto per remote.json.</p><details><summary>Note di rilascio</summary><p id="notes"></p></details></article>
+</div></div></div></main>
+<dialog id="modal"><h2>Rivedi modifiche</h2><p>Verrà aggiornato solo remote.json sul ramo main. Il contenuto sarà pubblico.</p><div id="diff"></div><div id="issue" role="alert"></div><footer><button id="cancel">Indietro</button><button class="primary" id="publish">Salva e pubblica</button></footer></dialog>
+</body></html>
